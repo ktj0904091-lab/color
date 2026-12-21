@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퍼스널컬러 진단</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--g:rgba(255,255,255,.14);--b:rgba(255,255,255,.35)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,"Noto Sans KR",sans-serif;color:#fff;background:linear-gradient(135deg,#1f2a44,#5b3f6e 50%,#b9786b);background-attachment:fixed}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--g);border:1px solid var(--b);border-radius:20px;padding:20px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 32px rgba(0,0,0,.25);margin-bottom:14px}
+h1{font-size:22px;margin:0 0 10px}h2{font-size:18px;margin:0 0 10px}p,li{line-height:1.6;font-size:14px}
+button{background:rgba(255,255,255,.9);color:#2a2340;border:0;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer;margin:4px 4px 0 0}
+button.sec{background:var(--g);color:#fff;border:1px solid var(--b)}button:disabled{opacity:.4}
+input,select{padding:9px;border-radius:10px;border:0;font-size:15px;margin:4px 0}
+.hide{display:none}.q{margin:10px 0;padding:10px;border-radius:12px;background:rgba(0,0,0,.15)}
+.q label{display:block;padding:3px 0;font-size:14px}
+canvas,video{max-width:100%;border-radius:14px;background:#000}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>div{flex:1;min-width:280px}
+.sw{display:inline-block;width:46px;height:46px;border-radius:10px;margin:3px;border:2px solid #fff6}
+.warn{color:#ffd6d6;font-size:13px}.big{font-size:30px;font-weight:800}
+.bar{height:16px;border-radius:8px;background:#fff;margin:2px 0}
+.prog{height:5px;background:#fff3;border-radius:3px;margin-bottom:12px}.prog i{display:block;height:100%;background:#fff;border-radius:3px;transition:.3s}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+a.tile{display:block;text-decoration:none;color:#fff;background:var(--g);border:1px solid var(--b);border-radius:20px;padding:22px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 32px rgba(0,0,0,.25);transition:.2s}
+a.tile:hover{transform:translateY(-3px);background:rgba(255,255,255,.22)}
+a.tile.main{grid-column:1/-1;background:rgba(255,255,255,.24)}
+a.tile b{font-size:19px;display:block;margin-bottom:6px}a.tile span{font-size:13px;opacity:.9;line-height:1.5}
+.c canvas{background:transparent}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.page{position:relative}
+.trk{position:relative;height:8px;background:#fff3;border-radius:4px;margin:8px 0 16px}.trk i{position:absolute;top:-5px;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #5b3f6e;transform:translateX(-50%)}
+.rec li{margin:4px 0}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:-1;animation:fl 14s ease-in-out infinite alternate}
+.b1{width:340px;height:340px;background:#F6B26B;top:-60px;left:-80px}.b2{width:380px;height:380px;background:#8f7bd6;bottom:-100px;right:-90px;animation-delay:-5s}.b3{width:260px;height:260px;background:#2B3A67;top:45%;left:55%;animation-delay:-9s}
+@keyframes fl{to{transform:translate(40px,30px) scale(1.12)}}
+.hero{text-align:center;padding:44px 20px 30px;margin-bottom:18px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid var(--b);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 12px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+.hero h1{font-size:clamp(26px,5vw,42px);line-height:1.3;margin:0 0 10px;letter-spacing:-.5px}
+.hero p{max-width:520px;margin:0 auto 22px;opacity:.92;font-size:15px}
+.chips span{display:inline-block;margin:3px;padding:5px 12px;border-radius:99px;font-size:12px;background:rgba(255,255,255,.16);border:1px solid var(--b)}
+a.cta{display:inline-block;text-decoration:none;color:#2a2340;background:#fff;font-weight:800;font-size:17px;padding:14px 30px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:.2s}
+a.cta i{font-style:normal;display:inline-block;transition:.2s}a.cta:hover{transform:translateY(-2px)}a.cta:hover i{transform:translateX(5px)}
+.shelf{display:flex;justify-content:center;gap:clamp(10px,3vw,28px);flex-wrap:wrap;margin-top:34px;padding-top:26px;border-top:1px solid rgba(255,255,255,.25)}
+.orb{width:104px;text-align:center}
+.orb em{display:block;width:84px;height:84px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff9,transparent 38%),var(--c);box-shadow:0 12px 24px rgba(0,0,0,.3),inset 0 -6px 12px rgba(0,0,0,.2);transition:.25s}
+.orb:hover em{transform:translateY(-6px) scale(1.06)}.orb b{display:block;font-size:15px}.orb small{font-size:11px;opacity:.8}
+.sub{font-size:13px;letter-spacing:2px;opacity:.8;margin:6px 4px 10px}
+.hub{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+a.tile u{text-decoration:none;display:block;font-size:12px;opacity:.65;letter-spacing:2px;margin-bottom:10px}
+@media(min-width:900px){main{max-width:1100px}}
+</style></head><body><main>
+<div id="nav" class="hide"><button class="sec" onclick="location.hash='#home'">← 메인으로</button></div>
+
+<div id="p-home" class="page">
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<section class="hero">
+ <h1>내 피부톤에 맞는<br>계절 색을 찾아보세요</h1>
+ <p>카메라로 찍은 볼 색을 Lab* 값으로 바꿔 봄·여름·가을·겨울 기준점과 비교합니다.</p>
+ <a class="cta" href="#diagnose">진단 시작하기 <i>→</i></a>
+ <div class="shelf">
+  <div class="orb" style="--c:#F6B26B"><em></em><b>봄</b><small>밝고 따뜻한</small></div>
+  <div class="orb" style="--c:#C9A0DC"><em></em><b>여름</b><small>밝고 차분한</small></div>
+  <div class="orb" style="--c:#B5651D"><em></em><b>가을</b><small>깊고 따뜻한</small></div>
+  <div class="orb" style="--c:#2B3A67"><em></em><b>겨울</b><small>깊고 선명한</small></div>
+ </div>
+</section>
+<div class="sub">더 둘러보기</div>
+<div class="hub">
+ <a class="tile" href="#survey"><u>01</u><b>자가진단 설문</b><span>8문항으로 웜·쿨, 밝음·깊음을 확인해요. 사진은 필요 없어요.</span></a>
+ <a class="tile" href="#seasons"><u>02</u><b>계절별 기준점·팔레트</b><span>네 계절의 Lab* 기준점과 추천 색을 한눈에 봐요.</span></a>
+ <a class="tile" href="#stats"><u>03</u><b>통계 대시보드</b><span>계절·나이·성별 분포와 설문 일치율, 만족도를 확인해요.</span></a>
+ <a class="tile" href="#about"><u>04</u><b>이용 안내·한계</b><span>개인정보 처리와 촬영 방법, 진단의 한계를 알려 줘요.</span></a>
+</div>
+</div>
+
+<div id="p-survey" class="page hide"><section class="card"><h2>자가진단 설문</h2>
+<p>잘 모르겠으면 '잘 모르겠다'를 고르세요.</p>
+<div id="qs2"></div><button onclick="surveyOnly()">결과 보기</button><span id="es" class="warn"></span><div id="sres" class="q hide"></div></section></div>
+
+<div id="p-seasons" class="page hide"><div class="card"><h2>계절별 기준점(Lab*)과 추천 팔레트</h2><div id="seasonList"></div></div></div>
+
+<div id="p-stats" class="page hide"><div class="card"><h2>진단 통계 대시보드</h2><p id="statmsg"></p></div><div class="grid2" id="g"></div></div>
+
+<div id="p-about" class="page hide"><div class="card"><h2>이용 안내</h2><ul>
+<li>화장·필터 없이, 밝고 고른 조명에서 흰 종이를 얼굴 옆에 두고 촬영합니다.</li>
+<li>얼굴 사진은 저장하지 않고 서버로 보내지 않습니다. 나이, 성별, Lab 값, 계절, 신뢰도, 설문, 만족도, AI 설명문만 저장하며 7일 후 삭제됩니다.</li>
+<li>AI에는 진단 계절, Lab 값, 신뢰도, 설문 판정만 전송합니다. 만 18세 미만은 보호자 허락 후 이용하세요.</li></ul></div>
+<div class="card"><h2>한계</h2><ul>
+<li>기준점은 측정 기기 값 기반이라 핸드폰·노트북 카메라 촬영값과 다를 수 있습니다. 조명만 바꿔도 웜·쿨이 달라진 사례가 있습니다.</li>
+<li>계절 간 거리가 가까워 경계에 있으면 오진단이 날 수 있습니다.</li>
+<li>설문과 카메라 진단의 일치율은 정확도가 아니라 일관성의 지표입니다. 정확도는 검증되지 않았습니다.</li></ul></div></div>
+
+<div id="p-diagnose" class="page hide">
+<div class="prog"><i id="pb" style="width:0"></i></div>
+
+<section id="s0" class="card"><h1>퍼스널컬러 진단</h1>
+<p>카메라로 찍은 피부색을 Lab* 색공간에서 네 계절 기준점과 비교합니다.</p>
+<div class="q"><b>개인정보 수집 동의</b><br><small>수집 항목: 나이, 성별, 보정 전후 Lab 값, 진단 계절, 신뢰도, 설문 응답·판정, 만족도, AI 설명문.<br>얼굴 사진은 저장하거나 서버로 전송하지 않습니다. AI에는 계절·Lab·신뢰도·설문 판정만 전송합니다.<br>저장된 데이터와 결과 페이지는 생성 7일 후 자동 삭제됩니다.<br>만 18세 미만은 보호자의 허락을 받은 후 이용하세요.</small><br>
+<label><input type="checkbox" id="agree"> 위 내용에 동의합니다.</label></div>
+나이 <input id="age" type="number" min="10" max="99" style="width:80px"> 성별
+<select id="gender"><option value="">선택</option><option>남</option><option>여</option></select><br>
+<button onclick="start()">시작</button><span id="e0" class="warn"></span></section>
+
+<section id="s1" class="card hide"><h2>자가진단 설문</h2><div id="qs"></div><button onclick="submitSurvey()">다음</button><span id="e1" class="warn"></span></section>
+
+<section id="s2" class="card hide"><h2>촬영 안내</h2>
+<ul><li>화장·필터 없이 촬영하세요.</li><li>흰 종이를 얼굴 옆(볼 높이)에 들고, 같은 조명에 두세요.</li><li>밝은 곳에서 정면 촬영, 역광은 피하세요.</li></ul>
+<video id="v" autoplay playsinline muted class="hide"></video><canvas id="shot" class="hide"></canvas><br>
+<button id="bcam" onclick="openCam()">카메라 켜기</button><button id="bshot" class="hide" onclick="snap()">촬영</button>
+<div id="e2" class="warn"></div></section>
+
+<section id="s3" class="card hide"><h2 id="t3">① 흰 종이 영역을 드래그하세요</h2>
+<canvas id="sel" style="touch-action:none;cursor:crosshair"></canvas><br>
+<button class="sec" onclick="resetSel()">다시 선택</button><button id="bnext3" onclick="nextSel()">다음</button><span id="e3" class="warn"></span></section>
+
+<section id="s4" class="hide">
+<div class="card"><div class="row"><div><div class="big" id="rs"></div><div id="rc"></div><p id="rwarn" class="warn"></p><p id="rlab"></p><p id="rdesc"></p></div>
+<div><canvas id="bg" width="480" height="360"></canvas></div></div></div>
+<div class="row"><div class="card"><h2>계절별 거리 (짧을수록 가까움)</h2><div id="bars"></div></div>
+<div class="card"><h2>추천 팔레트</h2><div id="pal"></div></div></div>
+<div class="card"><h2>AI 설명</h2><p id="ai">생성 중…</p></div>
+<div class="card"><h2>추천 의상 · 악세서리</h2><small>항목을 누르면 네이버 쇼핑 검색 결과가 새 탭에서 열립니다.</small><div class="row rec"><div><b>의상</b><ul id="recC"></ul></div><div><b>악세서리</b><ul id="recA"></ul></div></div></div>
+<div class="card"><h2>다른 사용자와 비교한 내 위치</h2><div class="row"><div><canvas id="pos" width="480" height="360"></canvas><br><small>a*(가로)·b*(세로) 평면에서 흰 원이 나, 색=계절, 속이 빈 점=기준 표본, 채운 점=실제 사용자</small></div><div id="posTxt">불러오는 중…</div></div></div>
+<div class="card"><h2>설문 결과 비교</h2><p id="cmp"></p></div>
+<div class="card"><h2>이 결과가 나와 맞다고 느끼나요?</h2><div id="sat"></div></div>
+<div class="card"><h2>QR · 이미지 저장</h2><div class="row"><div id="qr"></div><div><button onclick="saveImg()">결과 이미지 저장</button><p id="qrmsg"></p></div></div></div>
+<button class="sec" onclick="location.hash='#home'">메인으로</button>
+</section>
+</div>
+</main>
+<script>
+const API = "https://personal-9i2x.onrender.com";
+const REF={봄:[70.71,10.34,18.88],여름:[65.92,13.04,16.45],가을:[64.78,12.32,21.92],겨울:[58.94,15.72,19.35]};
+const NAMES=Object.keys(REF), D1_MAX=10, HI=0.4, MID=0.15;
+const COLORS={봄:"#F6B26B",여름:"#C9A0DC",가을:"#B5651D",겨울:"#2B3A67"};
+const PAL={봄:["#FF9E80","#FFD54F","#AED581","#FFB74D","#F48FB1","#FFE0B2"],
+여름:["#B39DDB","#90CAF9","#F8BBD0","#B0BEC5","#CE93D8","#E1BEE7"],
+가을:["#8D6E63","#A1887F","#C0792B","#6B8E23","#BF5B3E","#D4A24C"],
+겨울:["#0D1B5E","#B71C1C","#FFFFFF","#212121","#6A1B9A","#00695C"]};
+const DESC={봄:"밝고 따뜻한 톤. 맑고 화사한 웜 계열 색이 잘 받쳐 줍니다.",여름:"밝고 차분한 쿨 톤. 부드럽고 연한 쿨 계열 색이 잘 어울립니다.",
+가을:"깊고 따뜻한 톤. 차분하고 짙은 웜 계열 색이 잘 어울립니다.",겨울:"깊고 선명한 쿨 톤. 대비가 분명한 쿨 계열 색이 잘 어울립니다."};
+const QS=[
+["wc","손목 안쪽 혈관 색","초록빛","파란빛이나 보랏빛"],
+["wc","햇볕에 오래 있을 때","금방 갈색으로 탐","빨갛게 익고 잘 타지 않음"],
+["wc","얼굴 옆에 대 보았을 때","금색이 더 어울림","은색이 더 어울림"],
+["wc","흰색 티셔츠는","아이보리처럼 따뜻한 흰색이 더 어울림","새하얀 흰색이 더 어울림"],
+["bd","친구들과 비교한 머리카락","갈색빛이 돎","더 새까맘"],
+["bd","친구들과 비교한 눈동자","밝은 갈색","진한 흑갈색"],
+["bd","어울린다는 말을 들은 옷 색","연하고 부드러운 색","진하고 선명한 색"],
+["bd","얼굴 인상","부드럽고 연함","눈썹과 눈이 또렷함"]];
+const st={};let img,shotC=document.getElementById('shot');
+const $=id=>document.getElementById(id);
+function show(n){for(let i=0;i<5;i++)$('s'+i).classList.toggle('hide',i!==n);$('pb').style.width=(n+1)*20+'%';scrollTo(0,0)}
+function qsHTML(p){return QS.map((q,i)=>`<div class="q"><b>${i+1}. ${q[1]}</b>
+ <label><input type="radio" name="${p}q${i}" value="1"> ${q[2]}</label>
+ <label><input type="radio" name="${p}q${i}" value="2"> ${q[3]}</label>
+ <label><input type="radio" name="${p}q${i}" value="0"> 잘 모르겠다</label></div>`).join('')}
+function readAns(p){const a=QS.map((_,i)=>{const r=document.querySelector(`input[name=${p}q${i}]:checked`);return r?+r.value:null});return a.includes(null)?null:a}
+function start(){
+ const a=+$('age').value,g=$('gender').value;
+ if(!$('agree').checked)return $('e0').textContent="개인정보 수집에 동의해 주세요.";
+ if(!(a>=10&&a<=99)||!g)return $('e0').textContent="나이와 성별을 입력해 주세요.";
+ st.age=a;st.gender=g;$('qs').innerHTML=qsHTML('d');show(1)}
+function judge(ans,idx,tieIdx){ // idx: 4 indices; returns 1,2 or null
+ let a=0,b=0;idx.forEach(i=>{if(ans[i]==1)a++;else if(ans[i]==2)b++});
+ if(a>b)return 1;if(b>a)return 2;
+ return ans[tieIdx]==1?1:ans[tieIdx]==2?2:null}
+function calcSurvey(ans){
+ const wc=judge(ans,[0,1,2,3],1),bd=judge(ans,[4,5,6,7],6);
+ return{survey:{warm:wc===null?null:wc===1,bright:bd===null?null:bd===1},season:(wc&&bd)?({"11":"봄","12":"가을","21":"여름","22":"겨울"})[""+wc+bd]:null}}
+function submitSurvey(){
+ const ans=readAns('d');if(!ans)return $('e1').textContent="모든 문항에 답해 주세요.";
+ st.surveyAns=ans;const c=calcSurvey(ans);st.survey=c.survey;st.surveySeason=c.season;show(2)}
+function surveyOnly(){
+ const ans=readAns('s');if(!ans)return $('es').textContent="모든 문항에 답해 주세요.";$('es').textContent="";
+ const c=calcSurvey(ans),w=c.survey.warm===null?'보류':c.survey.warm?'웜':'쿨',b=c.survey.bright===null?'보류':c.survey.bright?'밝음':'깊음';
+ $('sres').classList.remove('hide');
+ $('sres').innerHTML=`<b>설문 판정: ${c.season||'보류'}</b><br>웜·쿨 ${w} · 밝기 ${b}<br><small>카메라 진단과 비교하려면 진단하기에서 설문을 함께 진행하세요.</small>`}
+async function openCam(){
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280}}});
+ $('v').srcObject=s;$('v').classList.remove('hide');$('bshot').classList.remove('hide');$('bcam').classList.add('hide');$('shot').classList.add('hide');$('e2').textContent=""}
+ catch(e){$('e2').textContent="카메라 권한이 거부되었거나 카메라를 사용할 수 없습니다. 브라우저 설정에서 허용 후 다시 시도하세요."}}
+function snap(){
+ const v=$('v');shotC.width=v.videoWidth;shotC.height=v.videoHeight;
+ const c=shotC.getContext('2d');c.drawImage(v,0,0);
+ const q=quality(c,shotC.width,shotC.height);
+ if(q){$('e2').textContent=q;return}
+ v.srcObject.getTracks().forEach(t=>t.stop());v.classList.add('hide');$('bshot').classList.add('hide');
+ st.photo=c.getImageData(0,0,shotC.width,shotC.height);initSel()}
+function quality(c,w,h){
+ const m=(x,y,ww,hh)=>{const d=c.getImageData(x,y,ww,hh).data;let s=0;for(let i=0;i<d.length;i+=4)s+=.299*d[i]+.587*d[i+1]+.114*d[i+2];return s/(d.length/4)};
+ const ctr=m(w*.3|0,h*.25|0,w*.4|0,h*.5|0);
+ const bd=(m(0,0,w*.15|0,h)+m(w*.85|0,0,w*.15|0,h))/2;
+ if(ctr<60)return"너무 어둡습니다. 더 밝은 곳에서 다시 촬영하세요.";
+ if(ctr>225)return"너무 밝습니다(빛 번짐). 조명을 낮추고 다시 촬영하세요.";
+ if(bd-ctr>45)return"역광입니다. 창문·조명을 등지지 말고 다시 촬영하세요.";return null}
+let sel={step:0,rects:[null,null],drag:null,scale:1};const sc=$('sel');
+function initSel(){show(3);sel={step:0,rects:[null,null],drag:null,scale:1};
+ const W=Math.min(900,innerWidth-70);sc.width=W;sc.height=W*shotC.height/shotC.width;sel.scale=shotC.width/W;
+ $('t3').textContent="① 흰 종이 영역을 드래그하세요";draw()}
+function draw(){const c=sc.getContext('2d');c.drawImage(shotC,0,0,sc.width,sc.height);
+ sel.rects.forEach((r,i)=>{if(!r)return;c.lineWidth=3;c.strokeStyle=i?"#ff5":"#5ff";c.strokeRect(r.x,r.y,r.w,r.h)})}
+function pos(e){const b=sc.getBoundingClientRect();return{x:(e.clientX-b.left)*sc.width/b.width,y:(e.clientY-b.top)*sc.height/b.height}}
+sc.onpointerdown=e=>{sel.drag=pos(e);sc.setPointerCapture(e.pointerId)};
+sc.onpointermove=e=>{if(!sel.drag)return;const p=pos(e),d=sel.drag;
+ sel.rects[sel.step]={x:Math.min(d.x,p.x),y:Math.min(d.y,p.y),w:Math.abs(p.x-d.x),h:Math.abs(p.y-d.y)};draw()};
+sc.onpointerup=()=>sel.drag=null;
+function resetSel(){sel.rects[sel.step]=null;draw()}
+function nextSel(){const r=sel.rects[sel.step];
+ if(!r||r.w<8||r.h<8)return $('e3').textContent="영역을 드래그해서 선택해 주세요.";
+ $('e3').textContent="";
+ if(sel.step===0){sel.step=1;$('t3').textContent="② 볼 영역을 드래그하세요 (화장·그림자 없는 부분)";draw()}else diagnose()}
+function meanRGB(r){const s=sel.scale,x=r.x*s|0,y=r.y*s|0,w=Math.max(1,r.w*s|0),h=Math.max(1,r.h*s|0);
+ const d=shotC.getContext('2d').getImageData(x,y,w,h).data;let t=[0,0,0],n=0;
+ for(let i=0;i<d.length;i+=4){t[0]+=d[i];t[1]+=d[i+1];t[2]+=d[i+2];n++}return t.map(v=>v/n)}
+function rgb2lab([r,g,b]){const f=v=>{v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92};
+ const R=f(r),G=f(g),B=f(b);
+ let X=(.4124*R+.3576*G+.1805*B)/.95047,Y=.2126*R+.7152*G+.0722*B,Z=(.0193*R+.1192*G+.9505*B)/1.08883;
+ const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+ return[116*h(Y)-16,500*(h(X)-h(Y)),200*(h(Y)-h(Z))]}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function diagnose(){
+ const white=meanRGB(sel.rects[0]),skin=meanRGB(sel.rects[1]);
+ if(Math.min(...white)<80)return $('e3').textContent="흰 종이 영역이 너무 어둡습니다. 영역을 다시 선택하거나 재촬영하세요.";
+ const corr=skin.map((v,i)=>Math.min(255,v*255/white[i]));
+ const labRaw=rgb2lab(skin),lab=rgb2lab(corr);
+ const ds=NAMES.map(n=>({n,d:dist(lab,REF[n])})).sort((a,b)=>a.d-b.d);
+ const[r1,r2]=ds;let conf,val=null;
+ if(r1.d>=D1_MAX)conf="낮음";
+ else{val=(r2.d-r1.d)/dist(REF[r1.n],REF[r2.n]);conf=val>=HI?"높음":val>=MID?"보통":"낮음"}
+ const res={season:r1.n,second:r2.n,conf,val,d1:r1.d,lab,labRaw,ds,white,skin,corr};st.res=res;render(res);show(4);save(res)}
+function render(r){
+ $('rs').textContent=r.season+" "+({봄:"🌸",여름:"🌊",가을:"🍂",겨울:"❄️"})[r.season];
+ $('rc').innerHTML=`신뢰도: <b>${r.conf}</b>`+(r.conf!=="높음"?` · 2순위: ${r.second}`:"");
+ $('rwarn').textContent=r.d1>=D1_MAX?"측정값이 어느 계절에도 가깝지 않습니다. 조명과 영역 선택을 확인한 뒤 다시 촬영해 보세요.":"";
+ $('rlab').textContent=`Lab* (보정 후) L ${r.lab[0].toFixed(1)}, a ${r.lab[1].toFixed(1)}, b ${r.lab[2].toFixed(1)} · 보정 전 L ${r.labRaw[0].toFixed(1)}, a ${r.labRaw[1].toFixed(1)}, b ${r.labRaw[2].toFixed(1)}`;
+ $('rdesc').textContent=DESC[r.season];
+ const mx=Math.max(...r.ds.map(x=>x.d));
+ $('bars').innerHTML=r.ds.map(x=>`<div>${x.n} ${x.d.toFixed(2)}<div class="bar" style="width:${Math.max(4,x.d/mx*100)}%;background:${COLORS[x.n]}"></div></div>`).join('');
+ $('pal').innerHTML=PAL[r.season].map(c=>`<span class="sw" style="background:${c}"></span>`).join('')+"<p>의상·립·헤어 색을 고를 때 참고하세요.</p>";
+ const s=st.surveySeason;let m;
+ if(!s)m=`설문 판정 보류(웜·쿨 ${st.survey.warm===null?'보류':st.survey.warm?'웜':'쿨'}, 밝기 ${st.survey.bright===null?'보류':st.survey.bright?'밝음':'깊음'})`;
+ else m=`설문 판정: ${s} → 카메라 진단과 <b>${match(s,r.season)}</b>`;
+ $('cmp').innerHTML=m+"";
+ drawBg(r);renderRec(REC[r.season].c,REC[r.season].a);$('posTxt').textContent='불러오는 중…';$('pos').getContext('2d').clearRect(0,0,480,360);
+ $('sat').innerHTML=[1,2,3,4,5].map(n=>`<button class="sec" onclick="rate(${n})">${n}</button>`).join('')+"<br><small>1=전혀 아님 · 5=매우 그렇다</small>"}
+const WARM={봄:1,가을:1,여름:0,겨울:0},BRIGHT={봄:1,여름:1,가을:0,겨울:0};
+function match(a,b){if(a===b)return"완전 일치";if(WARM[a]===WARM[b])return"웜·쿨만 일치";if(BRIGHT[a]===BRIGHT[b])return"밝기만 일치";return"불일치"}
+function surveyMatch(){return st.surveySeason?match(st.surveySeason,st.res.season):null}
+function drawBg(r){const c=$('bg').getContext('2d'),W=480,H=360;
+ c.fillStyle=COLORS[r.season];c.fillRect(0,0,W/2,H);c.fillStyle=COLORS[r.second];c.fillRect(W/2,0,W/2,H);
+ c.fillStyle="#fff";c.font="bold 15px sans-serif";c.fillText(r.season+" (진단)",12,24);c.fillText(r.second+" (비교)",W/2+12,24);
+ c.save();c.beginPath();c.ellipse(W/2,H/2+10,100,135,0,0,7);c.clip();
+ const sw=shotC.width,sh=shotC.height,cw=sw*.4,ch=cw*270/200;
+ c.drawImage(shotC,(sw-cw)/2,Math.max(0,sh*.5-ch/2),cw,Math.min(ch,sh),W/2-100,H/2-125,200,270);c.restore()}
+
+const REC={봄:{c:["코랄·살구색 니트나 셔츠","아이보리·크림색 가디건","연한 베이지 팬츠나 데님"],a:["골드 톤 귀걸이·목걸이","밝은 갈색 가죽 시계","연한 카멜색 가방"]},
+여름:{c:["라벤더·스카이블루 셔츠","소프트 그레이 니트","연한 핑크 블라우스"],a:["실버 톤 귀걸이","파스텔 컬러 스카프","로즈 톤 안경테"]},
+가을:{c:["카키·올리브 셔츠","브라운·테라코타 니트","머스터드 계열 상의"],a:["골드·브론즈 톤 액세서리","카멜·브라운 가죽 벨트","호박색 뿔테 안경"]},
+겨울:{c:["네이비·블랙 재킷","순백색 셔츠","버건디·로열블루 포인트 상의"],a:["실버 체인 목걸이","블랙 메탈 시계","선명한 대비색 스카프"]}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shop=q=>"https://search.shopping.naver.com/search/all?query="+encodeURIComponent(q);
+const shopLi=x=>`<li><a href="${shop(x)}" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline">${esc(x)} 🛒</a></li>`;
+function renderRec(c,a){$('recC').innerHTML=c.map(shopLi).join('');$('recA').innerHTML=a.map(shopLi).join('')}
+function trk(label,pct){return `<div>${label} · 나보다 값이 낮은 비율 <b>${pct.toFixed(0)}%</b><div class="trk"><i style="left:${Math.min(98,Math.max(2,pct))}%"></i></div></div>`}
+function drawPos(p){const c=$('pos').getContext('2d'),W=480,H=360,M=40;c.clearRect(0,0,W,H);
+ const pts=p.points.map(q=>[q.a,q.b,q.season,q.src]),all=[...pts,[p.me.a,p.me.b],...NAMES.map(n=>[REF[n][1],REF[n][2]])];
+ let x0=Math.min(...all.map(q=>q[0]))-1,x1=Math.max(...all.map(q=>q[0]))+1,y0=Math.min(...all.map(q=>q[1]))-1,y1=Math.max(...all.map(q=>q[1]))+1;
+ const X=v=>M+(v-x0)/(x1-x0)*(W-M-14),Y=v=>H-M-(v-y0)/(y1-y0)*(H-M-14);
+ c.strokeStyle="#fff6";c.lineWidth=1;c.beginPath();c.moveTo(M,10);c.lineTo(M,H-M);c.lineTo(W-8,H-M);c.stroke();
+ c.fillStyle="#fff";c.font="12px sans-serif";c.fillText("a* (붉은 정도)",W/2-30,H-12);c.save();c.translate(14,H/2+30);c.rotate(-Math.PI/2);c.fillText("b* (노란 정도)",0,0);c.restore();
+ pts.forEach(q=>{const col=COLORS[q[2]]||"#aaa";c.beginPath();c.arc(X(q[0]),Y(q[1]),3.5,0,7);if(q[3]==="ref"){c.globalAlpha=.7;c.strokeStyle=col;c.lineWidth=1.5;c.stroke()}else{c.globalAlpha=.9;c.fillStyle=col;c.fill()}});c.globalAlpha=1;
+ NAMES.forEach(n=>{c.strokeStyle=COLORS[n];c.lineWidth=2.5;c.beginPath();c.arc(X(REF[n][1]),Y(REF[n][2]),9,0,7);c.stroke();c.fillStyle="#fff";c.fillText(n,X(REF[n][1])+11,Y(REF[n][2])-9)});
+ c.fillStyle="#fff";c.strokeStyle="#5b3f6e";c.lineWidth=3;c.beginPath();c.arc(X(p.me.a),Y(p.me.b),7,0,7);c.fill();c.stroke();c.fillText("나",X(p.me.a)+10,Y(p.me.b)+4)}
+async function loadPosition(id){
+ try{const r=await fetch(API+"/api/results/"+id+"/position");if(!r.ok)throw 0;const p=await r.json();drawPos(p);
+  let t=`<p>기준 표본 <b>${p.n_ref}건</b> + 실제 사용자 <b>${p.n_user}건</b>(총 ${p.n}건) 중 같은 계절은 <b>${p.same_season}건</b>(${(p.same_season/p.n*100).toFixed(0)}%)입니다.</p>`;
+  if(p.ready)t+=trk("밝기 L*",p.L_pct)+trk("붉은 정도 a*",p.a_pct)+trk("노란 정도 b*",p.b_pct);
+  else t+=`<p>백분위는 누적 데이터가 ${p.min_n}건 이상일 때 표시됩니다.</p>`;
+  t+=`<small>기준 표본은 계절별 기준점 산출에 쓴 측정 자료에서 뽑은 것이고, 실제 사용자 데이터는 7일 후 삭제됩니다.</small>`;$('posTxt').innerHTML=t}
+ catch(e){$('posTxt').textContent="서버에 연결할 수 없어 위치를 표시하지 못했습니다."}}
+async function save(r){
+ try{const res=await fetch(API+"/api/results",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+  age:st.age,gender:st.gender,lab_raw:r.labRaw,lab:r.lab,season:r.season,second:r.second,confidence:r.conf,
+  survey_answers:st.surveyAns,survey_season:st.surveySeason,survey_match:surveyMatch()})});
+  if(!res.ok)throw 0;const j=await res.json();st.id=j.id;$('ai').textContent=j.explanation;renderRec(j.clothes||REC[r.season].c,j.accessories||REC[r.season].a);loadPosition(j.id);
+  const url=API+"/r/"+j.id;const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag(5);
+  $('qrmsg').textContent="핸드폰으로 QR을 스캔하면 결과 페이지가 열립니다. (7일 후 삭제)"}
+ catch(e){$('posTxt').textContent="서버에 연결할 수 없어 위치를 표시하지 못했습니다.";$('ai').textContent=DESC[r.season]+" (서버 오류로 기본 설명을 표시합니다.)";$('qrmsg').textContent="서버에 연결할 수 없어 QR 결과 페이지를 만들지 못했습니다. 이미지 저장은 가능합니다."}}
+async function rate(n){document.querySelectorAll('#sat button').forEach(b=>b.disabled=true);
+ if(st.id)try{await fetch(API+"/api/results/"+st.id+"/satisfaction",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({satisfaction:n})})}catch(e){}
+ $('sat').innerHTML="응답해 주셔서 감사합니다. ("+n+"점)"}
+function saveImg(){const r=st.res,c=document.createElement('canvas');c.width=720;c.height=980;const x=c.getContext('2d');
+ x.fillStyle="#2a2340";x.fillRect(0,0,720,980);x.drawImage($('bg'),0,0,720,540);
+ x.fillStyle="#fff";x.font="bold 44px sans-serif";x.fillText(r.season+" · 신뢰도 "+r.conf,30,600);
+ x.font="22px sans-serif";x.fillText(`Lab L ${r.lab[0].toFixed(1)} a ${r.lab[1].toFixed(1)} b ${r.lab[2].toFixed(1)}`,30,650);
+ PAL[r.season].forEach((p,i)=>{x.fillStyle=p;x.fillRect(30+i*110,690,100,100)});
+ 
+ const a=document.createElement('a');a.download="personal-color.png";a.href=c.toDataURL();a.click()}
+
+const PAGES=['home','diagnose','survey','stats','seasons','about'];let lastPage=null,charts=[];
+function stopCam(){const v=$('v');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}
+ v.classList.add('hide');$('bshot').classList.add('hide');$('bcam').classList.remove('hide')}
+function resetDiagnose(){Object.keys(st).forEach(k=>delete st[k]);$('agree').checked=false;$('age').value='';$('gender').value='';
+ $('e0').textContent='';$('e1').textContent='';$('e2').textContent='';$('e3').textContent='';$('qrmsg').textContent='';$('qr').innerHTML='';$('ai').textContent='생성 중…';stopCam();show(0)}
+function renderSeasons(){$('seasonList').innerHTML=NAMES.map(n=>`<div class="q"><b style="color:${COLORS[n]};filter:brightness(1.4)">${n}</b>
+ · L* ${REF[n][0]} · a* ${REF[n][1]} · b* ${REF[n][2]}<br><small>${DESC[n]}</small><br>${PAL[n].map(c=>`<span class="sw" style="background:${c}"></span>`).join('')}</div>`).join('')}
+async function loadStats(){
+ const g=$('g');g.innerHTML='';charts.forEach(c=>c.destroy());charts=[];$('statmsg').textContent='불러오는 중…';
+ try{const r=await fetch(API+'/api/stats');if(!r.ok)throw 0;const s=await r.json();
+  Chart.defaults.color='#fff';$('statmsg').textContent='평균 만족도: '+(s.satisfaction_avg??'-')+' / 5';
+  const mk=(t,type,labels,sets)=>{const d=document.createElement('div');d.className='card c';d.innerHTML='<b>'+t+'</b><canvas></canvas>';g.append(d);
+   charts.push(new Chart(d.querySelector('canvas'),{type,data:{labels,datasets:sets}}))};
+  const bar=(t,a,type='bar')=>mk(t,type,a.map(x=>x.k),[{label:'건수',data:a.map(x=>x.n),backgroundColor:['#F6B26B','#C9A0DC','#B5651D','#2B3A67','#888']}]);
+  bar('계절별 분포',s.season,'pie');bar('나이별 분포(5세 구간)',s.age);bar('성별 분포',s.gender,'pie');bar('설문 일치 분포',s.survey_match,'pie');
+  const c=s.by_confidence,L=c.map(x=>x.k+' (n='+x.n+')');
+  mk('신뢰도별 평균 만족도(1~5)','bar',L,[{label:'평균 만족도',data:c.map(x=>x.sat),backgroundColor:'#fff'}]);
+  mk('신뢰도별 설문 일치율(%)','bar',L,[{label:'완전 일치',data:c.map(x=>x.full_match),backgroundColor:'#F6B26B'},{label:'일부 이상 일치',data:c.map(x=>x.partial_match),backgroundColor:'#C9A0DC'}])
+ }catch(e){$('statmsg').textContent='서버에 연결할 수 없어 통계를 불러오지 못했습니다.'}}
+function route(){
+ const x=(location.hash||'#home').slice(1),p=PAGES.includes(x)?x:'home';
+ PAGES.forEach(n=>$('p-'+n).classList.toggle('hide',n!==p));$('nav').classList.toggle('hide',p==='home');
+ if(lastPage==='diagnose'&&p!=='diagnose')stopCam();
+ if(p==='diagnose'&&lastPage!=='diagnose')resetDiagnose();
+ if(p==='survey'){$('qs2').innerHTML=qsHTML('s');$('sres').classList.add('hide');$('es').textContent=''}
+ if(p==='seasons')renderSeasons();if(p==='stats')loadStats();
+ lastPage=p;scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+</script></body></html>

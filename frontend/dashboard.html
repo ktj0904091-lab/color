@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통계 대시보드</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>body{font-family:system-ui;margin:0;padding:16px;color:#fff;background:linear-gradient(135deg,#1f2a44,#5b3f6e,#b9786b);min-height:100vh}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.c{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:16px;backdrop-filter:blur(18px)}
+</style></head><body><h2>진단 통계 대시보드</h2><p id="sat"></p><div class="g" id="g"></div>
+<script>
+const API="https://personal-9i2x.onrender.com";
+fetch(API+"/api/stats").then(r=>r.json()).then(s=>{
+ document.getElementById('sat').textContent="평균 만족도: "+(s.satisfaction_avg??"-")+" / 5";
+ const mk=(t,type,labels,sets)=>{const d=document.createElement('div');d.className='c';d.innerHTML='<b>'+t+'</b><canvas></canvas>';document.getElementById('g').append(d);
+  new Chart(d.querySelector('canvas'),{type,data:{labels,datasets:sets},options:{plugins:{legend:{labels:{color:'#fff'}}},scales:type==='pie'?{}:{x:{ticks:{color:'#fff'}},y:{ticks:{color:'#fff'}}}}})};
+ const bar=(t,a,type='bar')=>mk(t,type,a.map(x=>x.k),[{label:'건수',data:a.map(x=>x.n),backgroundColor:['#F6B26B','#C9A0DC','#B5651D','#2B3A67','#888']}]);
+ bar('계절별 분포',s.season,'pie');bar('나이별 분포(5세 구간)',s.age);bar('성별 분포',s.gender,'pie');bar('설문 일치 분포',s.survey_match,'pie');
+ const c=s.by_confidence;
+ mk('신뢰도별 만족도(1~5)','bar',c.map(x=>x.k+' (n='+x.n+')'),[{label:'평균 만족도',data:c.map(x=>x.sat),backgroundColor:'#fff'}]);
+ mk('신뢰도별 설문 일치율(%)','bar',c.map(x=>x.k+' (n='+x.n+')'),[{label:'완전 일치',data:c.map(x=>x.full_match),backgroundColor:'#F6B26B'},{label:'웜·쿨/밝기 중 하나 이상',data:c.map(x=>x.partial_match),backgroundColor:'#C9A0DC'}]);
+});
+</script></body></html>
